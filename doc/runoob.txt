@@ -1,0 +1,37 @@
+*runoob.nvim*  Online e-book reader for runoob.com inside Neovim.
+
+==============================================================================
+COMMANDS                                                         *runoob-cmd*
+
+:Runoob [url]           Open the reader home page, or a tutorial URL/page path.
+:RunoobSplit            Open the reader on the left and a normal editable
+                        buffer on the right.
+:runoob                 Command-line abbreviation for `:Runoob`.
+
+==============================================================================
+KEYMAPS                                                           *runoob-keys*
+
+On the reader home page:
+  p                     Pick a tutorial category, then a tutorial.
+  <leader>ff            Pick a chapter (when a tutorial is open).
+  <leader>rc            Reader on the left / code buffer on the right.
+
+In a chapter view:
+  <leader>ff            Pick a chapter by nested path, e.g.
+                        `/python3/python3-tutorial`.
+  <S-h> / <S-l>         Previous / next chapter.
+  <leader>rc            Open a normal writable buffer on the right for coding.
+  :q                    Quit the reader (buffers are read-only and nofile).
+
+==============================================================================
+CONFIG                                                           *runoob-setup*
+
+>
+  require("runoob").setup({
+    keymaps = true, -- global <leader>rr and <leader>rc maps
+  })
+<
+
+Reader buffers are read-only, nofile buffers and cannot be saved.
+Remote images are rendered through Neovim's `vim.ui.img` API and stay bound
+to reader windows; they are hidden while overlapping floating windows.
