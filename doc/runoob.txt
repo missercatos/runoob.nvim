@@ -34,7 +34,7 @@ In a chapter view:
 In the bookshelf sidebar:
   <CR> / l              Expand/collapse a category/book, or open a chapter.
   h                     Collapse current node.
-  q                     Close the sidebar.
+  <leader>e / q         Close the sidebar.
   r                     Refresh tutorial index.
   <Tab>                 Focus the reader window.
 

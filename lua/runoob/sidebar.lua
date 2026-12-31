@@ -244,6 +244,7 @@ local function attach_sidebar_maps(st)
   map("l", function() activate_node(st) end, "展开/打开")
   map("h", function() collapse_node(st) end, "收起")
   map("q", function() M.close(st.reader_buf) end, "关闭书架")
+  map("<leader>e", function() M.close(st.reader_buf) end, "关闭 Runoob 书架")
   map("<Tab>", function()
     if st.reader_win and vim.api.nvim_win_is_valid(st.reader_win) then
       vim.api.nvim_set_current_win(st.reader_win)

@@ -98,7 +98,7 @@ local function ensure_image(url, cb)
           end
         end
       end
-      if not ok then pcall(os.remove, tmp) end
+      if vim.fn.filereadable(tmp) == 1 then pcall(os.remove, tmp) end
       local cbs = downloading[url] or {}
       downloading[url] = nil
       for _, fn in ipairs(cbs) do pcall(fn, ok and png or nil) end
@@ -181,20 +181,25 @@ local function place(buf)
           for _, item in ipairs(entry.items) do
             if item.data and item.cols > 0 and item.rows > 0 then
               local sp = vim.fn.screenpos(win, item.line_start, 1)
-              if sp and sp.row and sp.row >= base_row and sp.row <= bottom
-                and sp.row + item.rows - 1 <= bottom then
-                local col = base_col + math.max(0, math.floor((width - item.cols) / 2))
-                local rect = {
-                  top = sp.row, left = col,
-                  bottom = sp.row + item.rows - 1,
-                  right = col + item.cols - 1,
-                }
-                if not overlaps_any(rect, overlays) then
-                  desired[#desired + 1] = {
-                    key = tostring(win) .. ":" .. tostring(item.id or item.line_start),
-                    win = win, row = sp.row, col = col,
-                    width = item.cols, height = item.rows, data = item.data,
+              if sp and sp.row and sp.row >= base_row and sp.row <= bottom then
+                -- 窗口变窄/分屏后按当前窗口宽度等比缩小，绝不超过窗口可用宽度
+                local pcols = math.min(item.cols, width)
+                local scale = pcols / math.max(item.cols, 1)
+                local prows = math.max(1, math.floor(item.rows * scale + 0.5))
+                if sp.row + prows - 1 <= bottom then
+                  local col = base_col + math.max(0, math.floor((width - pcols) / 2))
+                  local rect = {
+                    top = sp.row, left = col,
+                    bottom = sp.row + prows - 1,
+                    right = col + pcols - 1,
                   }
+                  if not overlaps_any(rect, overlays) then
+                    desired[#desired + 1] = {
+                      key = tostring(win) .. ":" .. tostring(item.id or item.line_start),
+                      win = win, row = sp.row, col = col,
+                      width = pcols, height = prows, data = item.data,
+                    }
+                  end
                 end
               end
             end
@@ -330,6 +335,10 @@ function M.render(buf, win)
                 local blanks = {}
                 for j = 1, rows do blanks[j] = "" end
                 local caption = " " .. (f.alt ~= "" and f.alt or "图片")
+                -- 自下而上插入：上方图片插入的占位空行会把下方已记录的图片行号整体下推
+                for _, prev in ipairs(items) do
+                  prev.line_start = prev.line_start + rows
+                end
                 vim.api.nvim_buf_set_lines(buf, f.line - 1, f.line, false, { caption, unpack(blanks) })
                 items[#items + 1] = {
                   id = idx2, line_start = f.line + 1,
