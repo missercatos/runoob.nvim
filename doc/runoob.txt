@@ -3,9 +3,10 @@
 ==============================================================================
 COMMANDS                                                         *runoob-cmd*
 
-:Runoob [url]           Open the reader home page, or a tutorial URL/page path.
-:RunoobSplit            Open the reader on the left and a normal editable
-                        buffer on the right.
+:Runoob [url]           Open the centered reader home page, or a URL/page path.
+:RunoobFile             Open or create a local code file (choose type,
+                        directory supporting ~/..., and filename).
+:RunoobTree             Toggle the Runoob bookshelf sidebar.
 :runoob                 Command-line abbreviation for `:Runoob`.
 
 ==============================================================================
@@ -13,15 +14,29 @@ KEYMAPS                                                           *runoob-keys*
 
 On the reader home page:
   p                     Pick a tutorial category, then a tutorial.
-  <leader>ff            Pick a chapter (when a tutorial is open).
-  <leader>rc            Reader on the left / code buffer on the right.
+  e                     Toggle the Runoob bookshelf tree
+                        (categories -> tutorial books -> chapters).
+  <leader>ff            Pick chapter in the current tutorial.
+  <leader>fF            Pick chapter from all tutorials.
+  <leader>rc            Open / create a local code file.
+  <leader>fq            Toggle big centered floating terminal.
+  <leader>ft            Bottom terminal (file dir / launch cwd).
+  <leader>k             Compile & run current or last opened code file.
 
 In a chapter view:
   <leader>ff            Pick a chapter by nested path, e.g.
                         `/python3/python3-tutorial`.
+  <leader>fF            Pick a chapter across all tutorials.
   <S-h> / <S-l>         Previous / next chapter.
-  <leader>rc            Open a normal writable buffer on the right for coding.
+  e                     Toggle the bookshelf sidebar.
   :q                    Quit the reader (buffers are read-only and nofile).
+
+In the bookshelf sidebar:
+  <CR> / l              Expand/collapse a category/book, or open a chapter.
+  h                     Collapse current node.
+  q                     Close the sidebar.
+  r                     Refresh tutorial index.
+  <Tab>                 Focus the reader window.
 
 ==============================================================================
 CONFIG                                                           *runoob-setup*
