@@ -4,9 +4,11 @@ A tiny online e-book reader for [runoob.com](https://www.runoob.com/) inside Neo
 
 ## Features
 
-- `:Runoob` / `:runoob` opens a centered home page with a thin ASCII-art
-  **RUNOOB.COM** logo rendered with a white → green gradient (distinct from
-  LeetCode's pixel blocks and ARKVIM's ANSI-shadow logo), plus hints.
+- `:Runoob` / `:runoob` opens a centered home page with a solid block-art
+  **RUNOOB.COM** logo filled with a white → green gradient (distinct from
+  LeetCode's half-block pixel style and ARKVIM's ANSI-shadow logo), plus hints.
+  The logo automatically switches between banner / compact / tiny block fonts
+  depending on window width.
 - `p` on the home page picks a tutorial (category → tutorial).
 - `e` opens a **Runoob bookshelf sidebar** (categories → tutorial books → chapters)
   instead of the local filesystem explorer; while reading a tutorial, the current

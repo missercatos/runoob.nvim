@@ -1,28 +1,36 @@
--- Runoob 专属标题风格：细线 ASCII Art（figlet big/small/mini 字形）+ 白 -> 绿 渐变
--- 与 Leetcode（半块像素）和 ARKVIM（ANSI Shadow 实心字）刻意区分。
+-- Runoob 专属标题风格：实心块面 ASCII 字形 + 白 -> 绿 渐变
+-- 用实心 █ 填满笔画（不是细线 ASCII 骨架），但字形与 Leetcode 半块像素、
+-- ARKVIM ANSI Shadow 都不同；按窗口宽度自动选择 banner / compact / tiny 字形。
 local M = {}
 
 local ART = {
-  big = {
-    " _____  _    _ _   _  ____   ____  ____   _____ ____  __  __",
-    "|  __ \\| |  | | \\ | |/ __ \\ / __ \\|  _ \\ / ____/ __ \\|  \\/  |",
-    "| |__) | |  | |  \\| | |  | | |  | | |_) | |   | |  | | \\  / |",
-    "|  _  /| |  | | . ` | |  | | |  | |  _ <| |   | |  | | |\\/| |",
-    "| | \\ \\| |__| | |\\  | |__| | |__| | |_) | |___| |__| | |  | |",
-    "|_|  \\_\\\\____/|_| \\_|\\____/ \\____/|____(_)_____\\____/|_|  |_|",
+  banner = {
+    "██████  █     █ █     █ ███████ ███████ ██████       █████  ███████ █     █",
+    "█     █ █     █ ██    █ █     █ █     █ █     █     █     █ █     █ ██   ██",
+    "█     █ █     █ █ █   █ █     █ █     █ █     █     █       █     █ █ █ █ █",
+    "██████  █     █ █  █  █ █     █ █     █ ██████      █       █     █ █  █  █",
+    "█   █   █     █ █   █ █ █     █ █     █ █     █ ███ █       █     █ █     █",
+    "█    █  █     █ █    ██ █     █ █     █ █     █ ███ █     █ █     █ █     █",
+    "█     █  █████  █     █ ███████ ███████ ██████  ███  █████  ███████ █     █",
   },
-  small = {
-    " ___ _   _ _  _  ___   ___  ___   ___ ___  __  __",
-    "| _ \\ | | | \\| |/ _ \\ / _ \\| _ ) / __/ _ \\|  \\/  |",
-    "|   / |_| | .` | (_) | (_) | _ \\| (_| (_) | |\\/| |",
-    "|_|_\\\\___/|_|\\_|\\___/ \\___/|___(_)___\\___/|_|  |_|",
+  compact = {
+    "████  █   █ █   █  ███   ███  ████      ███   ███  █   █",
+    "█   █ █   █ ██  █ █   █ █   █ █   █    █   █ █   █ ██ ██",
+    "█   █ █   █ ██  █ █   █ █   █ █   █    █     █   █ █ █ █",
+    "████  █   █ █ █ █ █   █ █   █ ████     █     █   █ █ █ █",
+    "█ █   █   █ █  ██ █   █ █   █ █   █    █     █   █ █   █",
+    "█  █  █   █ █  ██ █   █ █   █ █   █ ██ █   █ █   █ █   █",
+    "█   █  ███  █   █  ███   ███  ████  ██  ███   ███  █   █",
   },
-  mini = {
-    " _         _  _  _   _ _",
-    "|_)| ||\\ |/ \\/ \\|_) / / \\|\\/|",
-    "| \\|_|| \\|\\_/\\_/|_)o\\_\\_/|  |",
+  tiny = {
+    "██  █ █ █ █ ███ ███ ██     ███ ███ █ █",
+    "█ █ █ █ ███ █ █ █ █ █ █    █   █ █ ███",
+    "██  █ █ █ █ █ █ █ █ ██     █   █ █ █ █",
+    "█ █ █ █ █ █ █ █ █ █ █ █    █   █ █ █ █",
+    "█ █ ███ █ █ ███ ███ ██   █ ███ ███ █ █",
   },
 }
+local ORDER = { "banner", "compact", "tiny" }
 
 local GRADIENT_STOPS = {
   { pos = 0.0, rgb = { 255, 255, 255 } }, -- white
@@ -72,6 +80,19 @@ local function display_width(str)
   return vim.fn.strdisplaywidth(str)
 end
 
+local function variant_width(rows)
+  local w = 0
+  for _, row in ipairs(rows) do
+    w = math.max(w, display_width(row))
+  end
+  return w
+end
+
+local WIDTHS = {}
+for name, rows in pairs(ART) do
+  WIDTHS[name] = variant_width(rows)
+end
+
 local function refresh_highlights(variant, width)
   for x = 1, width do
     local t = width > 1 and (x - 1) / (width - 1) or 0
@@ -84,25 +105,19 @@ end
 --- @return { lines: string[], spans: table[][], width: integer, height: integer, with_com: boolean, variant: string }
 function M.render(win_width)
   local variant, rows
-  if win_width >= 63 then
-    variant = "big"
-  elseif win_width >= 52 then
-    variant = "small"
-  elseif win_width >= 31 then
-    variant = "mini"
-  else
-    variant = "plain"
+  for _, name in ipairs(ORDER) do
+    if win_width >= WIDTHS[name] + 2 then
+      variant = name
+      rows = ART[name]
+      break
+    end
   end
-  if variant ~= "plain" then
-    rows = ART[variant]
-  else
+  if not rows then
+    variant = "plain"
     rows = { "RUNOOB.COM" }
   end
 
-  local width = 0
-  for _, row in ipairs(rows) do
-    width = math.max(width, display_width(row))
-  end
+  local width = variant_width(rows)
   refresh_highlights(variant, width)
 
   local spans = {}
