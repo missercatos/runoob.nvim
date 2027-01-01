@@ -26,9 +26,10 @@ local function notify(msg, lvl)
 end
 
 local function setup_highlights()
-  vim.api.nvim_set_hl(0, "RunoobTitle", { fg = "#7aa2f7", bold = true })
-  vim.api.nvim_set_hl(0, "RunoobHint", { fg = "#a9b1d6" })
-  vim.api.nvim_set_hl(0, "RunoobKey", { fg = "#7aa2f7", bold = true })
+  -- 与启动页白 -> 绿渐变 logo 保持同一套 Runoob 专属色系
+  vim.api.nvim_set_hl(0, "RunoobTitle", { fg = "#e8fff0", bold = true })
+  vim.api.nvim_set_hl(0, "RunoobHint", { fg = "#c9d8cd" })
+  vim.api.nvim_set_hl(0, "RunoobKey", { fg = "#8bc34a", bold = true })
   vim.api.nvim_set_hl(0, "RunoobLogoComText", { fg = "#8bc34a", bold = true })
 end
 

@@ -1,157 +1,64 @@
--- ARKVIM 风格大标题：ANSI Shadow 字形 + 主题色板横向渐变 + 居中布局
+-- Runoob 专属标题风格：细线 ASCII Art（figlet big/small/mini 字形）+ 白 -> 绿 渐变
+-- 与 Leetcode（半块像素）和 ARKVIM（ANSI Shadow 实心字）刻意区分。
 local M = {}
 
-local FONT = {
-  R = {
-    "██████╗ ",
-    "██╔══██╗",
-    "██████╔╝",
-    "██╔══██╗",
-    "██║  ██║",
-    "╚═╝  ╚═╝",
+local ART = {
+  big = {
+    " _____  _    _ _   _  ____   ____  ____   _____ ____  __  __",
+    "|  __ \\| |  | | \\ | |/ __ \\ / __ \\|  _ \\ / ____/ __ \\|  \\/  |",
+    "| |__) | |  | |  \\| | |  | | |  | | |_) | |   | |  | | \\  / |",
+    "|  _  /| |  | | . ` | |  | | |  | |  _ <| |   | |  | | |\\/| |",
+    "| | \\ \\| |__| | |\\  | |__| | |__| | |_) | |___| |__| | |  | |",
+    "|_|  \\_\\\\____/|_| \\_|\\____/ \\____/|____(_)_____\\____/|_|  |_|",
   },
-  U = {
-    "██╗   ██╗",
-    "██║   ██║",
-    "██║   ██║",
-    "██║   ██║",
-    "╚██████╔╝",
-    " ╚═════╝ ",
+  small = {
+    " ___ _   _ _  _  ___   ___  ___   ___ ___  __  __",
+    "| _ \\ | | | \\| |/ _ \\ / _ \\| _ ) / __/ _ \\|  \\/  |",
+    "|   / |_| | .` | (_) | (_) | _ \\| (_| (_) | |\\/| |",
+    "|_|_\\\\___/|_|\\_|\\___/ \\___/|___(_)___\\___/|_|  |_|",
   },
-  N = {
-    "███╗   ██╗",
-    "████╗  ██║",
-    "██╔██╗ ██║",
-    "██║╚██╗██║",
-    "██║ ╚████║",
-    "╚═╝  ╚═══╝",
-  },
-  O = {
-    " ██████╗ ",
-    "██╔═══██╗",
-    "██║   ██║",
-    "██║   ██║",
-    "╚██████╔╝",
-    " ╚═════╝ ",
-  },
-  B = {
-    "██████╗ ",
-    "██╔══██╗",
-    "██████╔╝",
-    "██╔══██╗",
-    "██████╔╝",
-    "╚═════╝ ",
-  },
-  C = {
-    " ██████╗",
-    "██╔════╝",
-    "██║     ",
-    "██║     ",
-    "╚██████╗",
-    " ╚═════╝",
-  },
-  M = {
-    "███╗   ███╗",
-    "████╗ ████║",
-    "██╔████╔██║",
-    "██║╚██╔╝██║",
-    "██║ ╚═╝ ██║",
-    "╚═╝     ╚═╝",
-  },
-  ["."] = {
-    "    ",
-    "    ",
-    "    ",
-    "    ",
-    "██╗ ",
-    "╚═╝ ",
+  mini = {
+    " _         _  _  _   _ _",
+    "|_)| ||\\ |/ \\/ \\|_) / / \\|\\/|",
+    "| \\|_|| \\|\\_/\\_/|_)o\\_\\_/|  |",
   },
 }
 
-local FALLBACK_COLORS = { "#7dcfff", "#7aa2f7", "#73daca" }
+local GRADIENT_STOPS = {
+  { pos = 0.0, rgb = { 255, 255, 255 } }, -- white
+  { pos = 0.55, rgb = { 214, 247, 224 } }, -- pale green
+  { pos = 1.0, rgb = { 139, 195, 74 } }, -- runoob green
+}
 
-local function parse_hex(hex)
-  if type(hex) ~= "string" then return nil end
-  local s = hex:gsub("^#", "")
-  if #s ~= 6 then return nil end
-  local r = tonumber(s:sub(1, 2), 16)
-  local g = tonumber(s:sub(3, 4), 16)
-  local b = tonumber(s:sub(5, 6), 16)
-  if not r or not g or not b then return nil end
-  return r, g, b
+local function clamp(v, lo, hi)
+  return math.max(lo, math.min(hi, v))
 end
 
 local function to_hex(r, g, b)
-  local function clamp(v)
-    return math.max(0, math.min(255, math.floor(v + 0.5)))
+  local function c(v)
+    return math.floor(clamp(v, 0, 255) + 0.5)
   end
-  return string.format("#%02x%02x%02x", clamp(r), clamp(g), clamp(b))
+  return string.format("#%02x%02x%02x", c(r), c(g), c(b))
 end
 
-local function palette_colors()
-  local ok_theme, theme = pcall(require, "arkvim.theme")
-  local name
-  local ok_settings, settings = pcall(require, "arkvim.settings")
-  if ok_settings then
-    local ok, cfg = pcall(settings.get)
-    if ok and cfg then
-      name = cfg.theme and cfg.theme.palette
+local function gradient_color(t)
+  t = clamp(t or 0, 0, 1)
+  local a, b = GRADIENT_STOPS[1], GRADIENT_STOPS[#GRADIENT_STOPS]
+  for i = 1, #GRADIENT_STOPS - 1 do
+    local s1, s2 = GRADIENT_STOPS[i], GRADIENT_STOPS[i + 1]
+    if t >= s1.pos and t <= s2.pos then
+      a, b = s1, s2
+      break
     end
   end
-  if ok_theme then
-    local ok, colors = pcall(theme.read_palette, name)
-    if ok and colors and #colors > 0 then
-      return colors
-    end
-  end
-  return FALLBACK_COLORS
+  local span = math.max(b.pos - a.pos, 1e-6)
+  local f = clamp((t - a.pos) / span, 0, 1)
+  return to_hex(
+    a.rgb[1] + (b.rgb[1] - a.rgb[1]) * f,
+    a.rgb[2] + (b.rgb[2] - a.rgb[2]) * f,
+    a.rgb[3] + (b.rgb[3] - a.rgb[3]) * f
+  )
 end
-
-local function gradient_fn(colors)
-  local rgb = {}
-  for _, hex in ipairs(colors or {}) do
-    local r, g, b = parse_hex(hex)
-    if r then rgb[#rgb + 1] = { r, g, b } end
-  end
-  if #rgb == 0 then
-    for _, hex in ipairs(FALLBACK_COLORS) do
-      local r, g, b = parse_hex(hex)
-      rgb[#rgb + 1] = { r, g, b }
-    end
-  end
-  local seg = math.max(#rgb - 1, 1)
-  return function(t)
-    t = math.max(0, math.min(1, t or 0))
-    if #rgb == 1 then
-      local c = rgb[1]
-      return to_hex(c[1], c[2], c[3])
-    end
-    local pos = t * seg
-    local idx = math.min(math.floor(pos), seg - 1) + 1
-    local f = pos - (idx - 1)
-    local a, b = rgb[idx], rgb[idx + 1]
-    return to_hex(a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f)
-  end
-end
-
-local function build_word(word)
-  local rows = {}
-  for i = 1, 6 do rows[i] = "" end
-  for idx = 1, #word do
-    local glyph = FONT[word:sub(idx, idx)]
-    if glyph then
-      for i = 1, 6 do
-        rows[i] = rows[i] .. (idx > 1 and " " or "") .. glyph[i]
-      end
-    end
-  end
-  return rows
-end
-
-local RUNOOB = build_word("RUNOOB")
-local COM = build_word(".COM")
-local RUNOOB_W = vim.fn.strdisplaywidth(RUNOOB[1])
-local COM_W = vim.fn.strdisplaywidth(COM[1])
 
 local function chars(str)
   local out = {}
@@ -161,55 +68,71 @@ local function chars(str)
   return out
 end
 
-local function refresh_highlights()
-  local gradient = gradient_fn(palette_colors())
-  for x = 1, RUNOOB_W do
-    local t = RUNOOB_W > 1 and (x - 1) / (RUNOOB_W - 1) or 0
-    vim.api.nvim_set_hl(0, "RunoobLogoGrad" .. x, { fg = gradient(t) })
+local function display_width(str)
+  return vim.fn.strdisplaywidth(str)
+end
+
+local function refresh_highlights(variant, width)
+  for x = 1, width do
+    local t = width > 1 and (x - 1) / (width - 1) or 0
+    vim.api.nvim_set_hl(0, "RunoobLogoInk_" .. variant .. "_" .. x, { fg = gradient_color(t) })
   end
-  vim.api.nvim_set_hl(0, "RunoobLogoCom", { fg = "#8bc34a" })
-  vim.api.nvim_set_hl(0, "RunoobLogoComDim", { fg = "#8bc34a", italic = true })
 end
 
 --- 生成大标题行（含 extmark spans）
 --- @param win_width integer
---- @return { lines: string[], spans: table[][], width: integer, height: integer }
+--- @return { lines: string[], spans: table[][], width: integer, height: integer, with_com: boolean, variant: string }
 function M.render(win_width)
-  refresh_highlights()
-  local with_com = win_width >= (RUNOOB_W + 3 + COM_W + 2)
-  local gap = "   "
-  local lines, spans = {}, {}
-  local total_w = with_com and (RUNOOB_W + #gap + COM_W) or RUNOOB_W
-  for row = 1, 6 do
-    local line = ""
+  local variant, rows
+  if win_width >= 63 then
+    variant = "big"
+  elseif win_width >= 52 then
+    variant = "small"
+  elseif win_width >= 31 then
+    variant = "mini"
+  else
+    variant = "plain"
+  end
+  if variant ~= "plain" then
+    rows = ART[variant]
+  else
+    rows = { "RUNOOB.COM" }
+  end
+
+  local width = 0
+  for _, row in ipairs(rows) do
+    width = math.max(width, display_width(row))
+  end
+  refresh_highlights(variant, width)
+
+  local spans = {}
+  for ri, row in ipairs(rows) do
     local row_spans = {}
+    local col = 0
     local byte_col = 0
-    local run_chars = chars(RUNOOB[row])
-    local run_bytes = 0
-    for x, ch in ipairs(run_chars) do
+    for _, ch in ipairs(chars(row)) do
+      col = col + 1
       local b = #ch
       if ch ~= " " then
-        row_spans[#row_spans + 1] = { byte_col, byte_col + b, "RunoobLogoGrad" .. x }
+        row_spans[#row_spans + 1] = {
+          byte_col,
+          byte_col + b,
+          "RunoobLogoInk_" .. variant .. "_" .. math.min(col, width),
+        }
       end
       byte_col = byte_col + b
-      run_bytes = run_bytes + b
     end
-    line = line .. RUNOOB[row]
-    if with_com then
-      line = line .. gap
-      byte_col = byte_col + #gap
-      local com_chars = chars(COM[row])
-      local com_byte_start = byte_col
-      for _, ch in ipairs(com_chars) do
-        byte_col = byte_col + #ch
-      end
-      row_spans[#row_spans + 1] = { com_byte_start, byte_col, "RunoobLogoCom" }
-      line = line .. COM[row]
-    end
-    lines[row] = line
-    spans[row] = row_spans
+    spans[ri] = row_spans
   end
-  return { lines = lines, spans = spans, width = total_w, height = #lines, with_com = with_com }
+
+  return {
+    lines = rows,
+    spans = spans,
+    width = width,
+    height = #rows,
+    with_com = true,
+    variant = variant,
+  }
 end
 
 return M
